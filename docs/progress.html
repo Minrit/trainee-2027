@@ -58,7 +58,7 @@ tr.now th.cur { color: var(--accent); }
 <div class="wrap">
   <header style="display:flex;flex-direction:column;gap:.75rem">
     <h1>交作业情况</h1>
-    <p class="muted">每次有人填提交表单，这张表都会在一两分钟内自动更新。点格子能打开那次提交。</p>
+    <p class="muted">每次打开都直接从 GitHub 读最新的提交，刷新就是最新的。点格子能打开那次提交。</p>
     <div class="links">
       <a href="./">← 回课程页</a>
       <a href="https://github.com/Minrit/trainee-2027/issues/new?template=submit.yml">提交作业</a>
@@ -68,7 +68,7 @@ tr.now th.cur { color: var(--accent); }
       <span class="chip ok">已交</span>
       <span class="chip late">迟交</span>
       <span class="chip done">老师已看</span>
-      <span class="chip miss">过了截止还没交</span>
+      <span class="chip miss">过了截止还没交，或链接有误</span>
     </div>
   </header>
   <div class="table-box">
@@ -81,38 +81,100 @@ tr.now th.cur { color: var(--accent); }
 </div>
 <script>
 (function () {
+  var REPO = 'Minrit/trainee-2027';
+  // 周次与截止日（北京时间当天 23:59），和课程页、提交表单里的选项一一对应
+  var WEEKS = [
+    [1, '第 1 周 · 命令行与 Git', '2026-12-09'],
+    [2, '第 2 周 · Python 入门', '2026-12-16'],
+    [3, '第 3 周 · 网络、HTTP、JSON、SQL', '2026-12-23'],
+    [4, '第 4 周 · 阶段一结业项目', '2026-12-29'],
+    [5, '第 5 周 · 云计算基础', '2027-01-10'],
+    [6, '第 6 周 · IT 硬件概述', '2027-01-17'],
+    [7, '第 7 周 · ZStack 存储虚拟化基础', '2027-01-24'],
+    [8, '第 8 周 · ZCCC / ZCCT 认证', '2027-01-31'],
+    [9, '第 9 周 · 大模型是什么', '2027-02-04'],
+    [10, '第 10 周 · 提示词、RAG、智能体、工具', '2027-02-21'],
+    [11, '第 11 周 · 阶段三实操考核', '2027-02-26']
+  ].map(function (w) { return { week: w[0], title: w[1], due: w[2] }; });
   var head = document.getElementById('head');
   var body = document.getElementById('body');
   var meta = document.getElementById('meta');
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function dueAt(day) { return new Date(day + 'T23:59:59+08:00'); }
-  fetch('submissions.json', { cache: 'no-store' }).then(function (r) {
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    return r.json();
-  }).then(function (data) {
-    var now = new Date();
-    var weeks = data.weeks;
-    weeks.forEach(function (w) {
-      var th = el('th');
-      th.appendChild(document.createTextNode('第 ' + w.week + ' 周'));
-      th.appendChild(el('span', 'due', w.due.slice(5).replace('-', '/') + ' 截止'));
-      head.appendChild(th);
+  function showMessage(text) {
+    body.textContent = '';
+    var tr = el('tr'); var td = el('td', 'empty', text); td.colSpan = WEEKS.length + 2; tr.appendChild(td); body.appendChild(tr);
+  }
+  // 表单提交后正文是「### 标题」加空行再加值的段落
+  function parseForm(text) {
+    var out = {};
+    (text || '').split(/^### /m).slice(1).forEach(function (block) {
+      var i = block.indexOf('\n');
+      var k = (i < 0 ? block : block.slice(0, i)).trim();
+      var v = i < 0 ? '' : block.slice(i + 1).trim();
+      out[k] = v === '_No response_' ? '' : v;
     });
-    head.appendChild(el('th', null, '已交'));
-    var people = {};
-    data.submissions.forEach(function (s) {
-      var key = s.login.toLowerCase();
-      var p = people[key] || (people[key] = { login: s.login, name: s.name, byWeek: {} });
-      if (s.name) p.name = s.name;
-      p.byWeek[s.week] = s; // 同一周交了多次，以最后一次为准
+    return out;
+  }
+  function linkProblem(link, login, week) {
+    var m = /^https:\/\/github\.com\/([^\/\s]+)\/([^\/\s]+)(\/\S*)?$/.exec(link || '');
+    if (!m) return '链接不是 GitHub 地址';
+    if (m[1].toLowerCase() !== login.toLowerCase()) return '链接不是自己的仓库';
+    var folder = 'week' + (week < 10 ? '0' : '') + week;
+    if ((m[3] || '').indexOf(folder) < 0) return '链接里没有 ' + folder + '/';
+    return '';
+  }
+  function fetchAll(url, acc) {
+    return fetch(url, { headers: { Accept: 'application/vnd.github+json' } }).then(function (r) {
+      if (r.status === 403 || r.status === 429) throw new Error('GitHub 限制了查询次数，过一小时再刷新');
+      if (!r.ok) throw new Error('GitHub 返回 ' + r.status);
+      var next = /<([^>]+)>;\s*rel="next"/.exec(r.headers.get('Link') || '');
+      return r.json().then(function (page) {
+        acc = acc.concat(page);
+        return next ? fetchAll(next[1], acc) : acc;
+      });
+    });
+  }
+
+  WEEKS.forEach(function (w) {
+    var th = el('th');
+    th.appendChild(document.createTextNode('第 ' + w.week + ' 周'));
+    th.appendChild(el('span', 'due', w.due.slice(5).replace('-', '/') + ' 截止'));
+    head.appendChild(th);
+  });
+  head.appendChild(el('th', null, '已交'));
+
+  var byTitle = {};
+  WEEKS.forEach(function (w) { byTitle[w.title] = w; });
+  var api = 'https://api.github.com/repos/' + REPO + '/issues?state=all&per_page=100&labels=' + encodeURIComponent('作业');
+  fetchAll(api, []).then(function (issues) {
+    var now = new Date();
+    var people = {}, total = 0;
+    issues.forEach(function (it) {
+      if (it.pull_request) return;
+      var f = parseForm(it.body);
+      var w = byTitle[f['第几周的作业']];
+      if (!w) return;
+      total++;
+      var login = it.user.login;
+      var key = login.toLowerCase();
+      var p = people[key] || (people[key] = { login: login, name: '', byWeek: {} });
+      if (f['姓名']) p.name = f['姓名'];
+      var prev = p.byWeek[w.week];
+      if (prev && prev.number > it.number) return; // 同一周交了多次，以最后一次为准
+      p.byWeek[w.week] = {
+        number: it.number,
+        url: it.html_url,
+        at: new Date(it.created_at),
+        late: new Date(it.created_at) > dueAt(w.due),
+        reviewed: it.state === 'closed',
+        problem: linkProblem(f['作业链接'], login, w.week)
+      };
     });
     var list = Object.keys(people).map(function (k) { return people[k]; });
     list.sort(function (a, b) { return (a.name || a.login).localeCompare(b.name || b.login, 'zh-CN'); });
+    if (!list.length) { showMessage('还没有人交作业。第一份作业 12/09 截止。'); meta.textContent = ''; return; }
     body.textContent = '';
-    if (!list.length) {
-      var tr = el('tr'); var td = el('td', 'empty', '还没有人交作业。第一份作业 12/09 截止。');
-      td.colSpan = weeks.length + 2; tr.appendChild(td); body.appendChild(tr);
-    }
     list.forEach(function (p) {
       var tr = el('tr');
       var who = el('td', 'who');
@@ -120,28 +182,27 @@ tr.now th.cur { color: var(--accent); }
       var gh = el('a', null, '@' + p.login); gh.href = 'https://github.com/' + encodeURIComponent(p.login); who.appendChild(gh);
       tr.appendChild(who);
       var n = 0;
-      weeks.forEach(function (w) {
+      WEEKS.forEach(function (w) {
         var td = el('td');
         var s = p.byWeek[w.week];
         if (s) {
           n++;
-          var cls = s.reviewed ? 'done' : (s.late ? 'late' : 'ok');
-          var text = s.reviewed ? '已看' : (s.late ? '迟交' : '已交');
-          var a = el('a', 'chip ' + cls, text); a.href = s.url; a.title = s.submittedAt.replace('T', ' ') + ' 提交';
+          var cls = s.problem ? 'miss' : s.reviewed ? 'done' : (s.late ? 'late' : 'ok');
+          var text = s.problem ? '链接有误' : s.reviewed ? '已看' : (s.late ? '迟交' : '已交');
+          var a = el('a', 'chip ' + cls, text); a.href = s.url;
+          a.title = s.problem ? s.problem + '，点开后编辑这条提交改链接' : s.at.toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai' }) + ' 提交';
           td.appendChild(a);
         } else if (now > dueAt(w.due)) {
           td.appendChild(el('span', 'chip miss', '没交'));
         }
         tr.appendChild(td);
       });
-      tr.appendChild(el('td', 'count', n + ' / ' + weeks.length));
+      tr.appendChild(el('td', 'count', n + ' / ' + WEEKS.length));
       body.appendChild(tr);
     });
-    meta.textContent = '共 ' + list.length + ' 人提交过，' + data.submissions.length + ' 份作业。只列出至少交过一次的人。';
+    meta.textContent = '共 ' + list.length + ' 人交过作业，' + total + ' 份提交。只列出至少交过一次的人。';
   }).catch(function (e) {
-    body.textContent = '';
-    var tr = el('tr'); var td = el('td', 'empty', '提交记录没读出来（' + e.message + '）。刷新一下；还不行就直接看「看全部提交」。');
-    td.colSpan = 13; tr.appendChild(td); body.appendChild(tr);
+    showMessage('提交记录没读出来（' + e.message + '）。可以先去「看全部提交」。');
   });
 })();
 </script>
