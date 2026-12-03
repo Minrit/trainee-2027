@@ -11,4 +11,7 @@
 2. 看作业链接，在提交下面留言写评语或分数。
 3. 看完点「Close issue」，交作业情况页上这一格会变成「已看」。
 
-交作业情况页在浏览器里直接读这个仓库的 issue（带「作业」标签的），解析表单里的姓名、周次和链接，不依赖 GitHub Actions。
+每条提交进来后，`.github/workflows/submissions.yml` 会给它打「第01周」这类标签、把标题改成「第 N 周 · 姓名」，并回一条「收到」（迟交、链接不对会写明）。按周批作业时用标签筛选即可。
+
+交作业情况页在浏览器里直接读这个仓库带「作业」标签的 issue，解析表单里的姓名、周次和链接，不依赖上面的工作流。
+周次和截止日写在三处，改的时候一起改：`.github/ISSUE_TEMPLATE/submit.yml`、`docs/progress.html`、`scripts/submissions.py`。
