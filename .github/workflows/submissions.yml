@@ -1,0 +1,43 @@
+name: 作业登记
+
+on:
+  issues:
+    types: [opened, edited, closed, reopened, labeled, unlabeled]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: submissions
+  cancel-in-progress: false
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 给这条提交打上周次标签并回复
+        if: github.event_name == 'issues' && (github.event.action == 'opened' || github.event.action == 'edited')
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          EVENT_ACTION: ${{ github.event.action }}
+        run: python3 -I scripts/submissions.py label
+      - name: 重新生成交作业情况
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 -I scripts/submissions.py collect
+      - name: 有变化就提交
+        run: |
+          if git diff --quiet -- docs/submissions.json; then
+            echo "没有变化"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/submissions.json
+          git commit -m "更新交作业情况"
+          git pull --rebase
+          git push

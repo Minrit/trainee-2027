@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>管培生训前课表</title>
+<meta name="description" content="管培生训前学习技术篇：计算机基础、云计算技术基础、AI 理念与工具，三个阶段的周课表、作业与验收方式。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* 布局：单栏文档，顶部三段时间轴，每阶段一张「周 × 学什么 × 交什么」表，验收标准紧跟其后 */
+:root {
+  --bg: #f5f7f8;
+  --surface: #ffffff;
+  --ink: #18212b;
+  --muted: #5a6573;
+  --line: #dbe1e6;
+  --accent: #0d6b7d;
+  --s1: #2563a8;
+  --s2: #2f7d5b;
+  --s3: #7a4fb0;
+  --tint1: #e8f0fa;
+  --tint2: #e6f3ec;
+  --tint3: #f1ebf9;
+  --warn: #9a5b00;
+  --warn-bg: #fdf3e2;
+  --font-body: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --font-num: "Space Grotesk", "Noto Sans SC", "PingFang SC", system-ui, sans-serif;
+  --step-0: 0.95rem;
+  --step-1: 1.1rem;
+  --step-2: 1.35rem;
+  --step-3: 1.9rem;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11161b; --surface: #182028; --ink: #e5e9ed; --muted: #9aa5b1; --line: #2a343e;
+    --accent: #4fb7c9; --s1: #7aaee8; --s2: #6cc49a; --s3: #b896e6;
+    --tint1: #1a2633; --tint2: #182a22; --tint3: #241e30;
+    --warn: #f0b45a; --warn-bg: #2b2314;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11161b; --surface: #182028; --ink: #e5e9ed; --muted: #9aa5b1; --line: #2a343e;
+  --accent: #4fb7c9; --s1: #7aaee8; --s2: #6cc49a; --s3: #b896e6;
+  --tint1: #1a2633; --tint2: #182a22; --tint3: #241e30;
+  --warn: #f0b45a; --warn-bg: #2b2314;
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--step-0);
+  line-height: 1.75;
+}
+.wrap {
+  max-width: 920px;
+  margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 2.5rem 4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2.75rem;
+}
+h1, h2, h3 { margin: 0; text-wrap: balance; line-height: 1.35; }
+h1 { font-size: var(--step-3); font-weight: 700; letter-spacing: 0.01em; }
+h2 { font-size: var(--step-2); font-weight: 700; }
+h3 { font-size: var(--step-1); font-weight: 700; }
+p { margin: 0; max-width: 68ch; }
+a { color: var(--accent); text-underline-offset: 3px; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+.num { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+.muted { color: var(--muted); }
+.small { font-size: 0.85rem; }
+section { display: flex; flex-direction: column; gap: 1rem; }
+
+/* 页头 */
+header { display: flex; flex-direction: column; gap: 0.75rem; }
+.eyebrow { font-size: 0.8rem; letter-spacing: 0.12em; color: var(--muted); }
+.facts { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; color: var(--muted); font-size: 0.9rem; }
+.facts b { color: var(--ink); font-weight: 500; }
+.quick { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.quick a { text-decoration: none; font-size: 0.9rem; padding: 0.35rem 0.85rem; border: 1px solid var(--accent); border-radius: 999px; }
+.quick a:hover { background: var(--tint1); }
+
+/* 时间轴 */
+.timeline { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.seg { padding: 0.9rem 1rem; border-radius: 6px; display: flex; flex-direction: column; gap: 0.2rem; min-width: 0; }
+.seg .when { font-family: var(--font-num); font-weight: 700; font-size: 0.85rem; letter-spacing: 0.04em; }
+.seg .what { font-weight: 700; }
+.seg .how { font-size: 0.85rem; color: var(--muted); }
+.seg.s1 { background: var(--tint1); } .seg.s1 .when { color: var(--s1); }
+.seg.s2 { background: var(--tint2); } .seg.s2 .when { color: var(--s2); }
+.seg.s3 { background: var(--tint3); } .seg.s3 .when { color: var(--s3); }
+@media (max-width: 640px) { .timeline { grid-template-columns: minmax(0, 1fr); } }
+
+/* 阶段标题 */
+.stage-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.5rem 1rem; padding-bottom: 0.6rem; border-bottom: 2px solid var(--stage); }
+.stage-head .tag { font-family: var(--font-num); font-weight: 700; color: var(--stage); font-size: 0.9rem; letter-spacing: 0.05em; }
+.stage-head .due { margin-left: auto; font-size: 0.9rem; color: var(--muted); }
+.st1 { --stage: var(--s1); --tint: var(--tint1); }
+.st2 { --stage: var(--s2); --tint: var(--tint2); }
+.st3 { --stage: var(--s3); --tint: var(--tint3); }
+
+/* 周表 */
+.weeks { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); overflow: hidden; }
+.week { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr) minmax(0, 14rem); gap: 1.25rem; padding: 1rem 1.1rem; border-top: 1px solid var(--line); }
+.week:first-child { border-top: 0; }
+.week .date { display: flex; flex-direction: column; gap: 0.15rem; }
+.week .date .w { font-family: var(--font-num); font-weight: 700; color: var(--stage); }
+.week .date .d { font-family: var(--font-num); font-size: 0.85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.week .topic { font-weight: 700; margin-bottom: 0.35rem; }
+.week ul { margin: 0; padding-left: 1.1rem; display: flex; flex-direction: column; gap: 0.25rem; }
+.week .out { font-size: 0.88rem; background: var(--tint); border-radius: 6px; padding: 0.6rem 0.75rem; align-self: start; }
+.week .out b { display: block; font-size: 0.75rem; letter-spacing: 0.1em; color: var(--stage); margin-bottom: 0.15rem; }
+.week.holiday { background: var(--warn-bg); }
+.week.holiday .date .w { color: var(--warn); }
+@media (max-width: 720px) {
+  .week { grid-template-columns: minmax(0, 1fr); gap: 0.6rem; }
+  .week .date { flex-direction: row; gap: 0.75rem; align-items: baseline; }
+}
+
+/* 验收卡 */
+.exam { border: 1px solid var(--line); border-left: 4px solid var(--stage); border-radius: 8px; background: var(--surface); padding: 1.2rem 1.3rem; display: flex; flex-direction: column; gap: 0.9rem; }
+.exam ol, .exam ul { margin: 0; padding-left: 1.3rem; display: flex; flex-direction: column; gap: 0.3rem; }
+.score { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+th, td { text-align: left; padding: 0.5rem 0.6rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-weight: 500; color: var(--muted); font-size: 0.8rem; letter-spacing: 0.06em; }
+td.pts { font-family: var(--font-num); font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; width: 3.5rem; }
+details { border-top: 1px dashed var(--line); padding-top: 0.8rem; }
+summary { cursor: pointer; font-weight: 500; color: var(--stage); }
+details ol { margin-top: 0.6rem; }
+
+.note { background: var(--warn-bg); color: var(--ink); border-radius: 6px; padding: 0.75rem 0.9rem; font-size: 0.9rem; }
+.note b { color: var(--warn); }
+.steps { margin: 0; padding-left: 1.4rem; display: flex; flex-direction: column; gap: 0.6rem; max-width: 72ch; }
+.steps b { font-weight: 700; }
+code { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 0.88em; background: var(--tint1); padding: 0.05em 0.35em; border-radius: 4px; word-break: break-all; }
+.dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+.dl-btn { display: flex; flex-direction: column; gap: 0.2rem; padding: 0.9rem 1.1rem; border-radius: 8px; background: var(--accent); color: var(--bg); text-decoration: none; min-width: 0; }
+.dl-btn b { font-size: var(--step-1); }
+.dl-btn span { font-size: 0.85rem; opacity: 0.9; }
+.dl-btn:hover { filter: brightness(1.08); }
+@media (max-width: 560px) { .dl { grid-template-columns: minmax(0, 1fr); } }
+
+/* 准备事项 */
+.prep { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.prep > div { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: 0.5rem; min-width: 0; }
+.prep ul { margin: 0; padding-left: 1.1rem; display: flex; flex-direction: column; gap: 0.3rem; font-size: 0.9rem; }
+@media (max-width: 720px) { .prep { grid-template-columns: minmax(0, 1fr); } }
+
+/* 资源表 */
+.res { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.res table { min-width: 640px; }
+.res td:nth-child(3), .res td:nth-child(4) { font-family: var(--font-num); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="eyebrow">管培生 · 训前学习 · 技术篇</div>
+  <h1>管培生训前课表</h1>
+  <p>三段时间沿用培训组已定的截止日。资料全部是公开的免费教程，以中文为主，每一份都在 2026-12-02 打开核对过。每一周都写明要学什么、要交什么，每个阶段结束都有一项能拿来验收的作业。</p>
+  <div class="facts">
+    <span>按每周 <b class="num">10–12</b> 小时排（学生还在校，课余学习）</span>
+    <span>大部分学生不是计算机专业，按零基础排</span>
+    <span>12/03 开始</span>
+  </div>
+  <nav class="quick" aria-label="常用入口">
+    <a href="#homework">怎么交作业</a>
+    <a href="#waner">AI 工具：婉儿</a>
+    <a href="progress.html">交作业情况</a>
+  </nav>
+</header>
+
+<div class="timeline" role="list">
+  <div class="seg s1" role="listitem">
+    <span class="when">12/03 – 12/31</span>
+    <span class="what">计算机基础</span>
+    <span class="how">验收：结业小项目 + 讲解问答</span>
+  </div>
+  <div class="seg s2" role="listitem">
+    <span class="when">01/01 – 01/31</span>
+    <span class="what">云计算技术基础</span>
+    <span class="how">验收：ZCCC / ZCCT 认证</span>
+  </div>
+  <div class="seg s3" role="listitem">
+    <span class="when">02/01 – 02/28</span>
+    <span class="what">AI 理念与工具</span>
+    <span class="how">验收：GPUWorks 部署 + MiniMind 实操演示</span>
+  </div>
+</div>
+
+<!-- ============ 阶段一 ============ -->
+<section class="st1">
+  <div class="stage-head">
+    <span class="tag">阶段一</span>
+    <h2>计算机基础</h2>
+    <span class="due num">2026-12-31 前</span>
+  </div>
+  <p class="muted">原表里的 8 项（HTTP、Linux 命令行、网络、Python、Git、数据结构与算法、SQL、JSON）都排进来了，顺序是先学用得上的工具，再学概念。数据结构与算法只学最基础的几章，其余放到以后。</p>
+
+  <div class="weeks">
+    <div class="week">
+      <div class="date"><span class="w">第 1 周</span><span class="d">12/03 – 12/09</span></div>
+      <div>
+        <div class="topic">命令行与 Git</div>
+        <ul>
+          <li>装好环境：Windows 装 WSL2（Ubuntu），Mac 直接用「终端」</li>
+          <li><a href="https://missing-semester-cn.github.io/2020/course-shell/">MIT「计算机教育中缺失的一课」中文版</a>四讲：<a href="https://missing-semester-cn.github.io/2020/course-shell/">课程概览与 Shell</a>、<a href="https://missing-semester-cn.github.io/2020/shell-tools/">Shell 工具和脚本</a>、<a href="https://missing-semester-cn.github.io/2020/command-line/">命令行环境</a>、<a href="https://missing-semester-cn.github.io/2020/version-control/">版本控制（Git）</a></li>
+          <li><a href="https://learngitbranching.js.org/?locale=zh_CN">Learn Git Branching</a>（中文、闯关式）：「主要」里的基础篇和高级篇，「远程」里的基础</li>
+          <li>记不住的命令去 <a href="https://wangchujiang.com/linux-command/">Linux 命令大全</a> 查</li>
+        </ul>
+      </div>
+      <div class="out"><b>本周交付</b>按<a href="#homework">「怎么交作业」</a>建好自己的作业仓库，在 <code>week01/</code> 里提交一个统计文件夹里有多少个 .txt 文件的 shell 脚本</div>
+    </div>
+
+    <div class="week">
+      <div class="date"><span class="w">第 2 周</span><span class="d">12/10 – 12/16</span></div>
+      <div>
+        <div class="topic">Python 入门</div>
+        <ul>
+          <li><a href="https://github.com/jackfrued/Python-100-Days/tree/master/Day01-20">Python-100-Days</a> 第 1–17 天：变量、分支循环、列表 / 元组 / 字符串 / 集合 / 字典、函数</li>
+          <li>同一仓库第 <a href="https://github.com/jackfrued/Python-100-Days/tree/master/Day21-30">21–22 天</a>：文件读写和异常处理、对象的序列化（就是 JSON）</li>
+          <li>第 18–20 天的面向对象作为选学</li>
+        </ul>
+      </div>
+      <div class="out"><b>本周交付</b>写一个脚本：读一个 JSON 通讯录文件，按部门统计人数后打印出来；代码放进 <code>week02/</code></div>
+    </div>
+
+    <div class="week">
+      <div class="date"><span class="w">第 3 周</span><span class="d">12/17 – 12/23</span></div>
+      <div>
+        <div class="topic">网络、HTTP、JSON、SQL</div>
+        <ul>
+          <li>小林 coding《图解网络》：<a href="https://xiaolincoding.com/network/1_base/tcp_ip_model.html">TCP/IP 网络模型有哪几层</a>、<a href="https://xiaolincoding.com/network/1_base/what_happen_url.html">键入网址到网页显示，期间发生了什么</a>、<a href="https://xiaolincoding.com/network/2_http/http_interview.html">HTTP 常见面试题</a>（只看 HTTP/1.1 部分）</li>
+          <li>MDN：<a href="https://developer.mozilla.org/zh-CN/docs/Web/HTTP/Guides/Overview">HTTP 概述</a>、<a href="https://developer.mozilla.org/zh-CN/docs/Learn_web_development/Core/Scripting/JSON">使用 JSON</a></li>
+          <li>动手：用 <code>curl -v</code> 请求一个网站，在浏览器开发者工具的「网络」面板里看请求头和状态码</li>
+          <li><a href="https://sqlmother.yupi.icu/">SQL 之母</a>（中文、闯关式、浏览器里直接写）：做完基础语法，进阶一直做到分组和关联查询</li>
+        </ul>
+      </div>
+      <div class="out"><b>本周交付</b>两张截图（curl 的输出、浏览器「网络」面板），加上 SQL 之母的闯关进度截图，放进 <code>week03/</code></div>
+    </div>
+
+    <div class="week">
+      <div class="date"><span class="w">第 4 周</span><span class="d">12/24 – 12/31</span></div>
+      <div>
+        <div class="topic">数据结构与算法入门 + 结业项目</div>
+        <ul>
+          <li><a href="https://github.com/krahets/hello-algo">Hello 算法</a>（动画图解、可以直接运行 Python 代码）：复杂度分析、数组与链表、栈与队列、哈希表、搜索（二分查找）</li>
+          <li>排序那一章作为选学</li>
+          <li>剩下的时间都用来做结业项目（见下）</li>
+        </ul>
+      </div>
+      <div class="out"><b>本周交付</b>12/29 前把结业项目放进 <code>week04/</code> 并提交，12/30–12/31 每人做 15 分钟讲解问答</div>
+    </div>
+  </div>
+
+  <div class="exam">
+    <h3>阶段一验收：结业小项目 + 讲解问答</h3>
+    <p>用一个小项目把 Linux、Git、Python、HTTP、JSON、SQL 串起来，能直接看出会不会用，比试卷可靠。再加讲解问答，可以确认是自己写的。</p>
+    <p><b>题目：待办清单服务。</b>用 Python 写一个小服务（用标准库或 Flask 都可以）：</p>
+    <ol>
+      <li>数据存在 SQLite 里，服务重启后数据还在</li>
+      <li><code>GET /todos</code> 以 JSON 返回全部待办；<code>POST /todos</code> 新增一条</li>
+      <li><code>GET /todos?q=关键词</code> 按关键词过滤；请求格式不对时返回 <code>400</code>，查不到时返回 <code>404</code></li>
+      <li>README 写清楚从零开始怎么跑起来，再附几条 curl 调用示例</li>
+      <li>代码放在作业仓库的 <code>week04/</code> 里，至少 5 次能看懂在改什么的提交，并且有 <code>.gitignore</code></li>
+    </ol>
+    <div class="score">
+      <table>
+        <thead><tr><th>评分项</th><th>看什么</th><th style="text-align:right">分</th></tr></thead>
+        <tbody>
+          <tr><td>能跑起来</td><td>评审照着 README 一步步做，能把服务启动起来</td><td class="pts">30</td></tr>
+          <tr><td>接口正确</td><td>三个接口返回对，状态码对，返回的 JSON 格式对</td><td class="pts">25</td></tr>
+          <tr><td>数据持久</td><td>重启服务后数据还在，表结构合理</td><td class="pts">15</td></tr>
+          <tr><td>Git 使用</td><td>提交拆得清楚、说明写得明白、没有把无关文件提交进去</td><td class="pts">10</td></tr>
+          <tr><td>讲解问答</td><td>从下面的题库里抽 3 道题，再问 2 个关于自己代码的问题</td><td class="pts">20</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small muted">60 分及格。没及格的，元旦后一周内可以补交一次。</p>
+    <details>
+      <summary>讲解问答题库（13 道）</summary>
+      <ol>
+        <li>绝对路径和相对路径有什么区别？<code>~</code>、<code>.</code>、<code>..</code> 分别指什么？</li>
+        <li>用一行命令统计 <code>app.log</code> 里包含 ERROR 的行数。</li>
+        <li><code>rwxr-xr--</code> 是什么意思？<code>chmod +x</code> 是做什么的？</li>
+        <li><code>git add</code>、<code>git commit</code>、<code>git push</code> 各做了什么？</li>
+        <li>什么时候要开分支？两个人改了同一行代码会发生什么？</li>
+        <li>在浏览器里输入一个网址，到页面显示出来，中间发生了哪几件事？</li>
+        <li>GET 和 POST 有什么区别？200、404、500 分别是什么意思？</li>
+        <li>IP 地址和端口分别是做什么用的？</li>
+        <li>写一段 JSON，里面要有一个列表和一个嵌套的对象。</li>
+        <li>写一条 SQL，按部门统计员工人数，只显示人数大于 5 的部门。</li>
+        <li>两张表（员工、部门）怎么查出「每个员工 + 所在部门名称」？</li>
+        <li>Python 的列表和字典分别适合什么场景？为什么在字典里按键查找比在列表里逐个找快？</li>
+        <li>二分查找有什么前提？查 100 万个数最多要比较几次？</li>
+      </ol>
+    </details>
+  </div>
+</section>
+
+<!-- ============ 阶段二 ============ -->
+<section class="st2">
+  <div class="stage-head">
+    <span class="tag">阶段二</span>
+    <h2>云计算技术基础</h2>
+    <span class="due num">2027-01-31 前</span>
+  </div>
+  <p class="muted">这一段的资料都是公司内部的：之前给管培生做的现场培训录屏，加上 ZCCC / ZCCT 认证教材，链接由培训组在群里发。验收方式沿用原表，以拿到认证为准。</p>
+  <div class="weeks">
+    <div class="week">
+      <div class="date"><span class="w">第 5 周</span><span class="d">01/01 – 01/10</span></div>
+      <div><div class="topic">云计算基础</div><ul><li>培训录屏：云计算基础</li><li>能用自己的话讲清楚 IaaS / PaaS / SaaS 的区别，以及虚拟机和物理机的区别</li></ul></div>
+      <div class="out"><b>本周交付</b>一页笔记：画出「一台虚拟机从创建到能登录」要经过哪几步</div>
+    </div>
+    <div class="week">
+      <div class="date"><span class="w">第 6 周</span><span class="d">01/11 – 01/17</span></div>
+      <div><div class="topic">IT 硬件概述</div><ul><li>培训录屏：IT 硬件概述</li><li>动手：在第 1 周装好的 Linux 里用 <code>lscpu</code>、<code>free -h</code>、<code>lsblk</code>、<code>ip a</code> 查看本机的 CPU、内存、磁盘和网卡</li></ul></div>
+      <div class="out"><b>本周交付</b>把这四条命令的输出各截一张图，每张写一句说明</div>
+    </div>
+    <div class="week">
+      <div class="date"><span class="w">第 7 周</span><span class="d">01/18 – 01/24</span></div>
+      <div><div class="topic">ZStack 存储虚拟化基础</div><ul><li>培训录屏：ZStack 存储虚拟化基础</li><li>本地存储、共享存储、分布式存储分别适合什么场景</li></ul></div>
+      <div class="out"><b>本周交付</b>做完认证教材里的练习题</div>
+    </div>
+    <div class="week">
+      <div class="date"><span class="w">第 8 周</span><span class="d">01/25 – 01/31</span></div>
+      <div><div class="topic">复习与认证考试</div><ul><li>按 ZCCC / ZCCT 的考纲查漏补缺</li><li>培训组提前安排好报名和考试时间</li></ul></div>
+      <div class="out"><b>本周交付</b>拿到 ZCCC / ZCCT 认证</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 阶段三 ============ -->
+<section class="st3">
+  <div class="stage-head">
+    <span class="tag">阶段三</span>
+    <h2>AI 理念与工具</h2>
+    <span class="due num">2027-02-28 前</span>
+  </div>
+  <div class="note"><b>春节压缩了这一段。</b>2027 年春节是 2 月 6 日，2 月里实际能学的大约只有三周，具体放假日期以国务院公布的安排为准。所以概念类内容排在节前和假期里，节后两周只做动手的部分。</div>
+  <p class="muted">原表里「必备 / 进阶 AI 理念」那一长串概念，不再单独考名词，而是放进实操里去理解：自己训练过一次小模型，Token、训练和推理的区别、微调、蒸馏、评测这些概念就都碰到了。</p>
+  <div class="weeks">
+    <div class="week">
+      <div class="date"><span class="w">第 9 周</span><span class="d">02/01 – 02/04</span></div>
+      <div>
+        <div class="topic">大模型是什么</div>
+        <ul>
+          <li><a href="https://github.com/datawhalechina/happy-llm">Happy-LLM</a> 第一章「NLP 基础概念」、第四章「大语言模型」</li>
+          <li><a href="https://github.com/datawhalechina/hello-agents">Hello-Agents</a> 第一章「初识智能体」、第三章「大语言模型基础」</li>
+          <li><a href="https://www.bilibili.com/video/BV12dHPeqE72">MiniMind 视频介绍</a>（B 站），为第 11 周的实操先有个印象</li>
+        </ul>
+      </div>
+      <div class="out"><b>本周交付</b>一页笔记，用自己的话写：Token、上下文窗口、训练和推理有什么不同、什么是幻觉</div>
+    </div>
+    <div class="week holiday">
+      <div class="date"><span class="w">春节</span><span class="d">02/05 – 02/14</span></div>
+      <div><div class="topic">选学，不布置作业</div><ul><li>想多学一点的：Happy-LLM 第二章「Transformer 架构」</li><li>或者用<a href="#waner">婉儿</a>给阶段一的项目加一个功能，看它怎么读代码、改代码、跑命令</li></ul></div>
+      <div class="out"><b>本周交付</b>无</div>
+    </div>
+    <div class="week">
+      <div class="date"><span class="w">第 10 周</span><span class="d">02/15 – 02/21</span></div>
+      <div>
+        <div class="topic">用起来：提示词、RAG、智能体、工具</div>
+        <ul>
+          <li><a href="https://datawhalechina.github.io/llm-cookbook/">吴恩达大模型系列课程中文版</a>，必修一「Prompt Engineering For Developers」</li>
+          <li><a href="https://datawhalechina.github.io/all-in-rag/">All-in-RAG</a> 第一章：RAG 简介、四步构建 RAG</li>
+          <li>Hello-Agents 第四章「智能体经典范式构建」（工具调用）、第十章「智能体通信协议」（MCP）</li>
+          <li><a href="https://yeasy.gitbook.io/docker_practice">Docker 从入门到实践</a>：基本概念、使用镜像、操作容器（拉镜像、起容器、看日志）</li>
+          <li>用 curl 或 Postman 调用一个兼容 OpenAI 的 <code>/v1/chat/completions</code> 接口，请求和返回里的每个字段都能说出是什么</li>
+        </ul>
+      </div>
+      <div class="out"><b>本周交付</b>Docker 起一个容器并看它日志的截图，加上一次 curl 调模型接口的完整请求和返回</div>
+    </div>
+    <div class="week">
+      <div class="date"><span class="w">第 11 周</span><span class="d">02/22 – 02/28</span></div>
+      <div>
+        <div class="topic">实操考核：GPUWorks + MiniMind</div>
+        <ul>
+          <li>做下面的实操任务，2/26 前提交</li>
+          <li>2/27–2/28 每人 15 分钟现场演示加问答</li>
+        </ul>
+      </div>
+      <div class="out"><b>本周交付</b>演示通过</div>
+    </div>
+  </div>
+
+  <div class="exam">
+    <h3>阶段三验收：实操考核</h3>
+    <p><b>A. 部署 GPUWorks（必做）。</b>照着 <a href="https://github.com/flitai-io/gpuworks">GPUWorks 的快速开始</a> 来：</p>
+    <ol>
+      <li>在一台 Linux 机器上装好控制面，打开网页能登录</li>
+      <li>接入一台 GPU 节点（在网页上点「添加节点」，到节点机器上执行生成的那条命令）</li>
+      <li>从模型目录里部署一个小的对话模型，看懂部署前显示的显存估算</li>
+      <li>用 curl 和 Postman 各调一次 <code>/v1/chat/completions</code>，再截一张监控页上的显存和请求记录</li>
+    </ol>
+    <p><b>B. 用 MiniMind 训练一次小模型（必做）。</b>照着 <a href="https://github.com/jingyaogong/minimind">MiniMind</a> 的说明，在同一台 GPU 节点上：</p>
+    <ol>
+      <li>装好依赖，确认 <code>torch.cuda.is_available()</code> 返回 True</li>
+      <li>下载作者训练好的权重，用 <code>eval_llm.py</code> 跟它对话几轮</li>
+      <li>用 <code>train_lora.py</code> 跑一次 LoRA 微调（比如 README 里的「身份」数据，让它回答自己是谁），对比微调前后同一个问题的回答</li>
+      <li>用项目自带的、兼容 OpenAI 协议的服务端把模型开出来，用 curl 调通</li>
+      <li>选做：从零开始跑一遍预训练加监督微调（作者实测单张 3090 每一步都是两三个小时）</li>
+    </ol>
+    <p><b>C. 一份 1–2 页的报告。</b>结合自己跑过的东西，用自己的话写：Token、训练和推理有什么不同、预训练 / 微调 / LoRA、蒸馏、评测、幻觉。再写上踩过的坑和怎么解决的。</p>
+    <div class="score">
+      <table>
+        <thead><tr><th>评分项</th><th>看什么</th><th style="text-align:right">分</th></tr></thead>
+        <tbody>
+          <tr><td>GPUWorks</td><td>现场演示四步都做到；被问到显存估算时说得清楚</td><td class="pts">35</td></tr>
+          <tr><td>MiniMind</td><td>LoRA 微调前后回答有明显变化；服务能用 curl 调通</td><td class="pts">35</td></tr>
+          <tr><td>报告</td><td>每个概念都能对上自己跑过的哪一步，不是照抄的定义</td><td class="pts">15</td></tr>
+          <tr><td>问答</td><td>比如：显存都花在哪了？为什么微调后答案变了？这个模型为什么会胡说？</td><td class="pts">15</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small muted">GPU 按每人 6–8 小时、24GB 显存一档准备；人多就 2–3 人一组共用一台节点，但演示和报告每人单独做。</p>
+  </div>
+</section>
+
+<!-- ============ 交作业 ============ -->
+<section id="homework">
+  <h2>怎么交作业</h2>
+  <p>所有作业都交到 GitHub：每人一个自己的作业仓库，每周把东西推上去，再填一次提交表单。表单交上去之后，会自动回一条「收到」的评论，<a href="progress.html">交作业情况</a>页也会更新。</p>
+  <ol class="steps">
+    <li><b>注册 GitHub 账号。</b>到 <a href="https://github.com/signup">github.com</a> 注册，用户名最好能看出是谁（比如名字拼音）。</li>
+    <li><b>用模板建作业仓库（只做一次）。</b>打开<a href="https://github.com/Minrit/trainee-homework-template">作业模板</a>，点右上角绿色的「Use this template → Create a new repository」，名字填 <code>trainee-homework</code>，选 <b>Public</b>，点「Create repository」。</li>
+    <li><b>把仓库克隆到自己电脑上。</b><code>git clone https://github.com/你的用户名/trainee-homework.git</code>。第 1 周学完 Git 就会了；推送时要的密码不是 GitHub 登录密码，要用 <a href="https://github.com/settings/tokens">Personal access token</a>，或者装 <a href="https://cli.github.com/">GitHub CLI</a> 后跑一次 <code>gh auth login</code>。</li>
+    <li><b>每周把作业放进对应的文件夹，提交并推送。</b>第 1 周放 <code>week01/</code>，第 2 周放 <code>week02/</code>，以此类推；每个文件夹里的 README 写了这周要交什么。截图也放进文件夹里。</li>
+    <li><b>填提交表单。</b>打开<a href="https://github.com/Minrit/trainee-2027/issues/new?template=submit.yml">提交作业</a>，填姓名、选第几周、贴上这周文件夹的链接（在 GitHub 上打开那个文件夹，复制地址栏），点「Create」。改了作业不用重新交，表单可以编辑。</li>
+  </ol>
+  <p class="note"><b>别把密码和密钥推上去。</b>作业仓库是公开的，婉儿的账号、API 密钥、服务器密码都不要写进代码或截图里。万一推上去了，马上告诉培训组换掉，光删文件没用，Git 历史里还在。</p>
+</section>
+
+<!-- ============ 婉儿 ============ -->
+<section id="waner">
+  <h2>AI 工具：婉儿</h2>
+  <p>婉儿是公司自己做的 AI 助手，能聊天、读写你电脑上的代码、帮你跑命令。整个训前学习都用它：看不懂的概念让它讲，报错贴给它，让它解释为什么错。阶段三的「必备 AI 工具」也用它来完成。</p>
+  <div class="dl">
+    <a class="dl-btn" href="https://download.doushangmin.cn/installer/waner/latest/waner-aarch64-apple-darwin.dmg"><b>下载 Mac 版</b><span>Apple 芯片（M1 及以上），macOS 14 或更新，约 107 MB</span></a>
+    <a class="dl-btn" href="https://download.doushangmin.cn/installer/waner/latest/waner-x86_64-pc-windows-msvc.exe"><b>下载 Windows 版</b><span>Windows 10/11 64 位，约 151 MB</span></a>
+  </div>
+  <p class="small muted">两个链接永远指向最新版，装好后婉儿会自己更新。Intel 芯片的 Mac 和 Linux 的装法、文件校验值，见<a href="https://download.doushangmin.cn/installer/waner.html">婉儿下载页</a>。</p>
+  <ol class="steps">
+    <li><b>安装。</b>Mac：打开 .dmg，把「婉儿」拖进「应用程序」。Windows：双击 .exe，一路下一步。</li>
+    <li><b>登录。</b>打开婉儿，到「设置 → 供应商」里点「登录」，用培训组发的账号登录。登录后就能用平台上的模型，不用自己申请密钥，也不用付钱。</li>
+    <li><b>试一下。</b>新建一个会话，问它「Linux 里 ls -la 输出的每一列是什么意思」。</li>
+  </ol>
+  <p class="note"><b>考核时要讲得出自己的东西。</b>婉儿可以帮你写代码，但结业项目的讲解问答和阶段三的演示，都会问到你代码里的细节。它写的每一行，你都要看懂再提交。</p>
+</section>
+
+<!-- ============ 准备事项 ============ -->
+<section>
+  <h2>开课前各方要准备的</h2>
+  <div class="prep">
+    <div>
+      <h3>讲师</h3>
+      <ul>
+        <li>12 月底前把云计算阶段的录屏链接发给培训组</li>
+        <li>给每个学生开好婉儿用的账号</li>
+        <li>2/15 前备好阶段三的机器：一台装 GPUWorks 控制面的 Linux 机器，加上 GPU 节点</li>
+      </ul>
+    </div>
+    <div>
+      <h3>培训组</h3>
+      <ul>
+        <li>这周通知学生，把课表和验收方式一起发出去</li>
+        <li>统计谁用 Windows，提醒第 1 周装 WSL2</li>
+        <li>安排 12/30–31 和 2/27–28 的讲解演示时间，还有 1 月的认证报名</li>
+        <li>建一个答疑群，把账号发给学生</li>
+      </ul>
+    </div>
+    <div>
+      <h3>学生</h3>
+      <ul>
+        <li>一台内存 8GB 以上的电脑</li>
+        <li>注册 GitHub 账号，建好作业仓库</li>
+        <li>装好婉儿并登录</li>
+        <li>每周按「本周交付」交作业，卡住了先问婉儿，再到群里问</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 资源总表 ============ -->
+<section>
+  <h2>用到的资料</h2>
+  <p class="muted small">星数和最近更新时间都取自 GitHub，2026-12-02 查的；全部免费。想继续往下学的，可以看课外索引 <a href="https://csdiy.wiki/">CS 自学指南</a>（<span class="num">7.7 万</span>星）。</p>
+  <div class="res">
+    <table>
+      <thead><tr><th>资料</th><th>用在哪</th><th>星数</th><th>最近更新</th></tr></thead>
+      <tbody>
+        <tr><td><a href="https://missing-semester-cn.github.io/">计算机教育中缺失的一课（MIT，中文版）</a></td><td>第 1 周</td><td>7.5k</td><td>2026-11</td></tr>
+        <tr><td><a href="https://learngitbranching.js.org/?locale=zh_CN">Learn Git Branching</a></td><td>第 1 周</td><td>34k</td><td>2026-11</td></tr>
+        <tr><td><a href="https://github.com/jaywcjlove/linux-command">Linux 命令大全</a></td><td>第 1 周起，随时查</td><td>37k</td><td>2026-12</td></tr>
+        <tr><td><a href="https://github.com/jackfrued/Python-100-Days">Python-100-Days</a></td><td>第 2 周</td><td>188k</td><td>2026-07</td></tr>
+        <tr><td><a href="https://github.com/xiaolincoder/CS-Base">小林 coding 图解计算机基础</a></td><td>第 3 周</td><td>19k</td><td>2024-11</td></tr>
+        <tr><td><a href="https://developer.mozilla.org/zh-CN/docs/Web/HTTP/Guides/Overview">MDN HTTP / JSON</a></td><td>第 3 周</td><td>—</td><td>—</td></tr>
+        <tr><td><a href="https://github.com/liyupi/sql-mother">SQL 之母</a></td><td>第 3 周</td><td>4.5k</td><td>2026-11</td></tr>
+        <tr><td><a href="https://github.com/krahets/hello-algo">Hello 算法</a></td><td>第 4 周</td><td>133k</td><td>2026-12</td></tr>
+        <tr><td><a href="https://github.com/datawhalechina/happy-llm">Happy-LLM</a></td><td>第 9 周、春节</td><td>35k</td><td>2026-08</td></tr>
+        <tr><td><a href="https://github.com/datawhalechina/hello-agents">Hello-Agents</a></td><td>第 9、10 周</td><td>88k</td><td>2026-11</td></tr>
+        <tr><td><a href="https://github.com/datawhalechina/llm-cookbook">吴恩达大模型系列课程中文版</a></td><td>第 10 周</td><td>25k</td><td>2025-06</td></tr>
+        <tr><td><a href="https://github.com/datawhalechina/all-in-rag">All-in-RAG</a></td><td>第 10 周</td><td>13k</td><td>2026-11</td></tr>
+        <tr><td><a href="https://github.com/yeasy/docker_practice">Docker 从入门到实践</a></td><td>第 10 周</td><td>26k</td><td>2026-11</td></tr>
+        <tr><td><a href="https://github.com/flitai-io/gpuworks">GPUWorks</a></td><td>第 11 周</td><td>299</td><td>2026-12</td></tr>
+        <tr><td><a href="https://github.com/jingyaogong/minimind">MiniMind</a></td><td>第 11 周</td><td>75k</td><td>2026-11</td></tr>
+        <tr><td><a href="https://download.doushangmin.cn/installer/waner.html">婉儿</a></td><td>全程</td><td>—</td><td>2026-12</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+
+</div>
+</body>
+</html>

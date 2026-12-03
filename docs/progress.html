@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>交作业情况</title>
+<meta name="description" content="管培生训前学习每周作业的提交情况。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* 布局：一张「学生 × 周」的格子表，表头是周次与截止日，格子用颜色和文字一起表示状态 */
+:root {
+  --bg: #f5f7f8; --surface: #ffffff; --ink: #18212b; --muted: #5a6573; --line: #dbe1e6;
+  --accent: #0d6b7d; --tint: #e8f0fa;
+  --ok: #1f7a4d; --ok-bg: #e3f3ea; --late: #9a5b00; --late-bg: #fdf3e2; --miss: #b42318; --miss-bg: #fdeceb; --done: #2563a8; --done-bg: #e8f0fa;
+  --font-body: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --font-num: "Space Grotesk", "Noto Sans SC", "PingFang SC", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #11161b; --surface: #182028; --ink: #e5e9ed; --muted: #9aa5b1; --line: #2a343e;
+    --accent: #4fb7c9; --tint: #1a2633;
+    --ok: #6cc49a; --ok-bg: #16281f; --late: #f0b45a; --late-bg: #2b2314; --miss: #f28b82; --miss-bg: #2d1817; --done: #7aaee8; --done-bg: #1a2633;
+    color-scheme: dark;
+  }
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 0.95rem; line-height: 1.7; }
+.wrap { max-width: 1100px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 2.5rem 4rem; display: flex; flex-direction: column; gap: 1.5rem; }
+h1 { margin: 0; font-size: 1.9rem; text-wrap: balance; }
+p { margin: 0; max-width: 70ch; }
+a { color: var(--accent); text-underline-offset: 3px; }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+.muted { color: var(--muted); }
+.links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; }
+.legend { display: flex; flex-wrap: wrap; gap: 0.5rem; font-size: 0.85rem; }
+.chip { display: inline-flex; align-items: center; padding: 0.1rem 0.55rem; border-radius: 999px; font-size: 0.8rem; white-space: nowrap; text-decoration: none; }
+.chip.ok { color: var(--ok); background: var(--ok-bg); }
+.chip.late { color: var(--late); background: var(--late-bg); }
+.chip.miss { color: var(--miss); background: var(--miss-bg); }
+.chip.done { color: var(--done); background: var(--done-bg); }
+.table-box { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; min-width: 900px; font-size: 0.88rem; }
+th, td { padding: 0.55rem 0.5rem; border-bottom: 1px solid var(--line); text-align: center; vertical-align: middle; }
+th { font-weight: 500; color: var(--muted); font-size: 0.78rem; line-height: 1.4; }
+th .due { display: block; font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+th:first-child, td:first-child { text-align: left; position: sticky; left: 0; background: var(--surface); }
+td.who b { display: block; font-weight: 500; }
+td.who a { font-size: 0.8rem; }
+td.count { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+tr.now th.cur { color: var(--accent); }
+.empty { padding: 2rem 1rem; text-align: center; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header style="display:flex;flex-direction:column;gap:.75rem">
+    <h1>交作业情况</h1>
+    <p class="muted">每次有人填提交表单，这张表都会在一两分钟内自动更新。点格子能打开那次提交。</p>
+    <div class="links">
+      <a href="./">← 回课程页</a>
+      <a href="https://github.com/Minrit/trainee-2027/issues/new?template=submit.yml">提交作业</a>
+      <a href="https://github.com/Minrit/trainee-2027/issues?q=label%3A%E4%BD%9C%E4%B8%9A">看全部提交</a>
+    </div>
+    <div class="legend">
+      <span class="chip ok">已交</span>
+      <span class="chip late">迟交</span>
+      <span class="chip done">老师已看</span>
+      <span class="chip miss">过了截止还没交</span>
+    </div>
+  </header>
+  <div class="table-box">
+    <table>
+      <thead><tr id="head"><th>学生</th></tr></thead>
+      <tbody id="body"><tr><td colspan="13" class="empty">正在读取提交记录…</td></tr></tbody>
+    </table>
+  </div>
+  <p class="muted" id="meta"></p>
+</div>
+<script>
+(function () {
+  var head = document.getElementById('head');
+  var body = document.getElementById('body');
+  var meta = document.getElementById('meta');
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function dueAt(day) { return new Date(day + 'T23:59:59+08:00'); }
+  fetch('submissions.json', { cache: 'no-store' }).then(function (r) {
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.json();
+  }).then(function (data) {
+    var now = new Date();
+    var weeks = data.weeks;
+    weeks.forEach(function (w) {
+      var th = el('th');
+      th.appendChild(document.createTextNode('第 ' + w.week + ' 周'));
+      th.appendChild(el('span', 'due', w.due.slice(5).replace('-', '/') + ' 截止'));
+      head.appendChild(th);
+    });
+    head.appendChild(el('th', null, '已交'));
+    var people = {};
+    data.submissions.forEach(function (s) {
+      var key = s.login.toLowerCase();
+      var p = people[key] || (people[key] = { login: s.login, name: s.name, byWeek: {} });
+      if (s.name) p.name = s.name;
+      p.byWeek[s.week] = s; // 同一周交了多次，以最后一次为准
+    });
+    var list = Object.keys(people).map(function (k) { return people[k]; });
+    list.sort(function (a, b) { return (a.name || a.login).localeCompare(b.name || b.login, 'zh-CN'); });
+    body.textContent = '';
+    if (!list.length) {
+      var tr = el('tr'); var td = el('td', 'empty', '还没有人交作业。第一份作业 12/09 截止。');
+      td.colSpan = weeks.length + 2; tr.appendChild(td); body.appendChild(tr);
+    }
+    list.forEach(function (p) {
+      var tr = el('tr');
+      var who = el('td', 'who');
+      who.appendChild(el('b', null, p.name || p.login));
+      var gh = el('a', null, '@' + p.login); gh.href = 'https://github.com/' + encodeURIComponent(p.login); who.appendChild(gh);
+      tr.appendChild(who);
+      var n = 0;
+      weeks.forEach(function (w) {
+        var td = el('td');
+        var s = p.byWeek[w.week];
+        if (s) {
+          n++;
+          var cls = s.reviewed ? 'done' : (s.late ? 'late' : 'ok');
+          var text = s.reviewed ? '已看' : (s.late ? '迟交' : '已交');
+          var a = el('a', 'chip ' + cls, text); a.href = s.url; a.title = s.submittedAt.replace('T', ' ') + ' 提交';
+          td.appendChild(a);
+        } else if (now > dueAt(w.due)) {
+          td.appendChild(el('span', 'chip miss', '没交'));
+        }
+        tr.appendChild(td);
+      });
+      tr.appendChild(el('td', 'count', n + ' / ' + weeks.length));
+      body.appendChild(tr);
+    });
+    meta.textContent = '共 ' + list.length + ' 人提交过，' + data.submissions.length + ' 份作业。只列出至少交过一次的人。';
+  }).catch(function (e) {
+    body.textContent = '';
+    var tr = el('tr'); var td = el('td', 'empty', '提交记录没读出来（' + e.message + '）。刷新一下；还不行就直接看「看全部提交」。');
+    td.colSpan = 13; tr.appendChild(td); body.appendChild(tr);
+  });
+})();
+</script>
+</body>
+</html>

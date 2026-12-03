@@ -1,0 +1,49 @@
+name: 提交作业
+description: 每周把作业推到自己的作业仓库后，来这里填一次
+title: "作业提交"
+labels: ["作业"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        先把这周的作业推到你自己的 `trainee-homework` 仓库对应的文件夹（比如 `week01/`），再填这张表。
+        还没建作业仓库的，先看课程页的[「怎么交作业」](https://minrit.github.io/trainee-2027/#homework)。
+  - type: input
+    id: name
+    attributes:
+      label: 姓名
+      description: 写真名，方便培训组对上人
+      placeholder: 张三
+    validations:
+      required: true
+  - type: dropdown
+    id: week
+    attributes:
+      label: 第几周的作业
+      options:
+        - 第 1 周 · 命令行与 Git
+        - 第 2 周 · Python 入门
+        - 第 3 周 · 网络、HTTP、JSON、SQL
+        - 第 4 周 · 阶段一结业项目
+        - 第 5 周 · 云计算基础
+        - 第 6 周 · IT 硬件概述
+        - 第 7 周 · ZStack 存储虚拟化基础
+        - 第 8 周 · ZCCC / ZCCT 认证
+        - 第 9 周 · 大模型是什么
+        - 第 10 周 · 提示词、RAG、智能体、工具
+        - 第 11 周 · 阶段三实操考核
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: 作业链接
+      description: 在 GitHub 上打开这周的文件夹，复制地址栏的链接贴到这里
+      placeholder: https://github.com/你的用户名/trainee-homework/tree/main/week01
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: 补充说明（可不填）
+      description: 卡在哪了、哪里没做完、想让老师重点看哪里，都可以写在这里。截图可以直接拖进来。
